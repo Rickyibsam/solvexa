@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827">
+<title>API Testing Lab — Solvexa</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--text:#edf4ff;--muted:#91a4bd;--blue:#6da8ff;--cyan:#62d6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#1b3b61 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:34px clamp(18px,4vw,56px)}a{color:var(--blue);text-decoration:none}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.13em;font-size:21px}.brand span{color:var(--cyan)}.back{border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:#c5d8ef}
+h1{font-size:clamp(30px,5vw,44px);margin:34px 0 8px}.muted{color:var(--muted)}.panel{margin-top:22px;padding:22px;background:linear-gradient(145deg,#142238,#101b2c);border:1px solid var(--line);border-radius:14px}
+label{display:block;color:#b9c9dc;font-size:12px;margin-bottom:7px}select,button{font:inherit;border-radius:9px;padding:11px 13px}select{width:min(100%,460px);background:#0b1626;border:1px solid #30435d;color:var(--text)}button{border:0;background:linear-gradient(90deg,#387bd2,#269d9a);color:white;font-weight:700;cursor:pointer;margin-left:8px}button:disabled{opacity:.55;cursor:wait}
+.status{margin:18px 0;color:var(--muted);font-size:13px}.result{white-space:pre-wrap;overflow:auto;max-height:520px;background:#08111e;border:1px solid #26364d;border-radius:10px;padding:16px;font:12px/1.6 ui-monospace,monospace;color:#cce2ff;overflow-wrap:anywhere}.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0}.notice{font-size:12px;color:var(--muted);border-left:3px solid var(--cyan);padding-left:12px;margin-top:18px}
+@media(max-width:600px){main{padding:22px 15px}button{margin:12px 0 0;width:100%}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand">SOLV<span>EXA</span> / API LAB</div><a class="back" href="/">← Back to workspace</a></header>
+<h1>API Testing Lab</h1><p class="muted">Run a real GET request against a curated public demo API and inspect its response, status and latency.</p>
+<section class="panel">
+<label for="service">Select a demo API</label>
+<select id="service"><option value="jsonplaceholder">JSONPlaceholder — sample post</option><option value="rest-countries">REST Countries — Canada</option><option value="open-meteo">Open-Meteo — Islamabad current weather</option><option value="frankfurter">Frankfurter — exchange rates</option></select>
+<button id="run">Run API test</button>
+<p class="status" id="status" role="status">Ready. Select an API and run the test.</p>
+<div class="meta" id="meta"></div><pre class="result" id="result">Response will appear here…</pre>
+<p class="notice">Security: this first lab only calls fixed, curated HTTPS demo endpoints using GET. It does not accept arbitrary URLs, private network targets, custom headers, or user-supplied scripts. API availability and provider limits may change.</p>
+</section></main>
+<script>
+const button=document.querySelector('#run'),status=document.querySelector('#status'),result=document.querySelector('#result'),meta=document.querySelector('#meta');
+button.addEventListener('click',async()=>{button.disabled=true;status.textContent='Running request…';result.textContent='';meta.textContent='';try{const response=await fetch('/api/lab/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({serviceId:document.querySelector('#service').value})});const data=await response.json();if(!response.ok)throw new Error(data.detail||data.error||'Request failed');status.textContent=data.ok?'Request completed successfully.':'Upstream returned an error status.';meta.textContent='HTTP '+data.upstreamStatus+' · '+data.elapsedMs+' ms · '+data.contentType+(data.truncated?' · response truncated':'');try{result.textContent=JSON.stringify(JSON.parse(data.body),null,2)}catch{result.textContent=data.body}}catch(error){status.textContent='Test failed: '+error.message;result.textContent='No response body available.'}finally{button.disabled=false}});
+</script></body></html>
