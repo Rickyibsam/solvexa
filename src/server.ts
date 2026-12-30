@@ -26,6 +26,9 @@ if (authBaseUrl) {
       authBase.pathname.replace(/\/$/, "") + requestPath.replace(/^\/api\/auth/, ""),
     on: {
       proxyReq(proxyReq, req) {
+        // Neon Managed Auth validates Origin on sign-up/sign-in POST requests.
+        // Always send the exact production origin registered in Neon Auth.
+        proxyReq.setHeader("origin", "https://solvexa-74bx.onrender.com");
         proxyReq.setHeader("x-forwarded-host", req.headers.host ?? "");
         proxyReq.setHeader("x-forwarded-proto", req.headers["x-forwarded-proto"] ?? "https");
       }
