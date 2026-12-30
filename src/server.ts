@@ -110,15 +110,35 @@ app.post("/api/lab/run", async (req, res) => {
       headers: { accept: "application/json" },
       signal: AbortSignal.timeout(8000)
     });
-    const raw = await upstream.text();
-    const body = raw.slice(0, 50000);
+    // Enforce the response cap while streaming; do not buffer an unbounded
+    // upstream body and truncate it only after memory has already been used.
+    const reader = upstream.body?.getReader();
+    const decoder = new TextDecoder();
+    let body = "";
+    let totalBytes = 0;
+    let truncated = false;
+    if (reader) {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        const remaining = 50000 - totalBytes;
+        if (remaining > 0) body += decoder.decode(chunk.value.subarray(0, remaining), { stream: true });
+        totalBytes += chunk.value.byteLength;
+        if (totalBytes >= 50000) {
+          truncated = true;
+          await reader.cancel();
+          break;
+        }
+      }
+      body += decoder.decode();
+    }
     return res.status(200).json({
       service: service.name,
       upstreamStatus: upstream.status,
       ok: upstream.ok,
       contentType: upstream.headers.get("content-type") ?? "unknown",
       elapsedMs: Date.now() - started,
-      truncated: raw.length > body.length,
+      truncated,
       body
     });
   } catch (error) {
