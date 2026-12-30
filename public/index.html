@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Solvexa — Tools that work together</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#26364d;--text:#edf4ff;--muted:#91a4bd;--blue:#6da8ff;--cyan:#62d6d0}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1b3b61 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#0c1626}.brand{font-size:24px;font-weight:800;letter-spacing:.12em}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;margin:4px 0 34px}.navlabel{font-size:10px;color:#647a96;letter-spacing:.16em;margin:22px 12px 8px}.nav a{display:block;padding:10px 12px;margin:4px 0;color:#b6c6dc;text-decoration:none;border-radius:9px}.nav a.active,.nav a:hover{background:#1b304b;color:white}.nav small{display:block;color:#68809d;margin:30px 12px}
+    main{padding:36px clamp(20px,4vw,58px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);margin:0}.pill{border:1px solid #31536e;border-radius:99px;padding:7px 12px;color:#b9d8ff;font-size:12px;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0}.stat,.panel,.tile{background:linear-gradient(145deg,#142238,#101b2c);border:1px solid var(--line);border-radius:14px}.stat{padding:18px}.stat strong{display:block;font-size:28px}.stat span{color:var(--muted);font-size:12px}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:34px 0 14px}.sectionhead h2{font-size:19px;margin:0}.sectionhead p{color:var(--muted);font-size:12px;margin:3px 0 0}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{padding:18px;min-height:135px}.tile b{display:block;margin:10px 0 4px}.tile p{color:var(--muted);font-size:13px;margin:0}.ico{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#203b5c;color:var(--cyan);font-weight:800}
+    .panel{padding:20px;margin-top:18px}.searchrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.searchrow input,.searchrow select{background:#0b1626;border:1px solid #30435d;border-radius:9px;color:var(--text);padding:11px 12px;min-width:180px}.searchrow input{flex:1}.items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.item{padding:14px;background:#0d1929;border:1px solid #263a53;border-radius:10px}.itemhead{display:flex;justify-content:space-between;gap:10px}.item p{font-size:13px;color:var(--muted)}.chip{font-size:10px;color:#9ddbd6;background:#153b3b;padding:4px 8px;border-radius:99px}.item a{color:var(--blue);font-size:12px;text-decoration:none}.empty{color:var(--muted);padding:20px;text-align:center}
+    footer{color:#60758e;font-size:11px;margin:30px 0}.menu{display:none}
+    @media(max-width:950px){.shell{grid-template-columns:1fr}.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{padding:25px 16px}.stats,.tools,.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.pill{white-space:normal}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">SOLV<span>EXA</span></div><div class="tag">Tools that work together.</div>
+    <nav class="nav"><div class="navlabel">WORKSPACE</div><a class="active" href="#overview">◈ &nbsp; Overview</a><a href="#directory">⌕ &nbsp; API Directory</a><a href="#lab">⌘ &nbsp; Testing Lab</a><a href="#research">✧ &nbsp; AI Research</a><a href="#automation">⤳ &nbsp; Automation</a><div class="navlabel">OPERATIONS</div><a href="#monitoring">◉ &nbsp; Monitoring</a><a href="#settings">⚙ &nbsp; Settings</a><small>Independent platform<br>Version 0.1.0 · Foundation</small></nav>
+  </aside>
+  <main id="overview">
+    <div class="top"><div><div class="eyebrow">SOLVEXA WORKSPACE</div><h1>Discover. Connect. Automate.</h1><p class="sub">A single workspace for APIs, useful tools and intelligent workflows.</p></div><div class="pill">● System foundation online</div></div>
+    <section class="stats"><div class="stat"><strong id="count">—</strong><span>Catalogue entries</span></div><div class="stat"><strong id="categories">—</strong><span>Categories</span></div><div class="stat"><strong id="nokey">—</strong><span>No-key APIs</span></div><div class="stat"><strong>v0.1</strong><span>Platform version</span></div></section>
+    <div class="sectionhead"><div><h2>Workspace modules</h2><p>Core areas planned for the platform</p></div></div>
+    <section class="tools">
+      <article class="tile" id="directory"><div class="ico">⌕</div><b>API Directory</b><p>Search APIs by category, access requirements and pricing model.</p></article>
+      <article class="tile" id="lab"><div class="ico">⌘</div><b>Testing Lab</b><p>Inspect endpoints, response codes, JSON and performance safely.</p></article>
+      <article class="tile" id="research"><div class="ico">✧</div><b>AI Research</b><p>Research tools and compare official documentation and alternatives.</p></article>
+      <article class="tile" id="automation"><div class="ico">⤳</div><b>Automation Builder</b><p>Connect trusted services into repeatable workflows.</p></article>
+      <article class="tile" id="monitoring"><div class="ico">◉</div><b>Health Monitoring</b><p>Track availability, latency and service incidents.</p></article>
+      <article class="tile" id="settings"><div class="ico">⚙</div><b>Toolbox & Settings</b><p>Manage utilities, integrations and secure workspace settings.</p></article>
+    </section>
+    <section class="panel">
+      <div class="sectionhead"><div><h2>Starter API directory</h2><p>Seed entries for the first development milestone — verify terms before production use.</p></div></div>
+      <div class="searchrow"><input id="query" placeholder="Search APIs, categories or use cases…"><select id="pricing"><option value="">All pricing</option><option value="free">Free</option><option value="freemium">Freemium</option></select><select id="auth"><option value="">All access types</option><option value="none">No key required</option><option value="api-key">API key</option><option value="oauth">OAuth</option></select></div>
+      <div class="items" id="results"><div class="empty">Loading catalogue…</div></div>
+    </section>
+    <footer>Solvexa is an independent tools and API platform. “Free” labels are preliminary catalogue metadata, not a guarantee of unlimited use.</footer>
+  </main>
+</div>
+<script>
+async function refresh(){const params=new URLSearchParams();const q=document.querySelector('#query').value.trim();const pricing=document.querySelector('#pricing').value;const auth=document.querySelector('#auth').value;if(q)params.set('q',q);if(pricing)params.set('pricing',pricing);if(auth)params.set('auth',auth);
+const [stats,data]=await Promise.all([fetch('/api/stats').then(r=>r.json()),fetch('/api/catalogue?'+params).then(r=>r.json())]);
+document.querySelector('#count').textContent=stats.catalogueEntries;document.querySelector('#categories').textContent=stats.categories;document.querySelector('#nokey').textContent=stats.noKey;
+const target=document.querySelector('#results');target.innerHTML='';if(!data.items.length){target.innerHTML='<div class="empty">No matching APIs found.</div>';return;}
+for(const item of data.items){const el=document.createElement('article');el.className='item';const head=document.createElement('div');head.className='itemhead';const title=document.createElement('b');title.textContent=item.name;const chip=document.createElement('span');chip.className='chip';chip.textContent=item.auth==='none'?'No key':item.auth;head.append(title,chip);const desc=document.createElement('p');desc.textContent=item.description;const link=document.createElement('a');link.href=item.docsUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Official documentation ↗';el.append(head,desc,link);target.append(el);}}
+document.querySelectorAll('#query,#pricing,#auth').forEach(el=>el.addEventListener('input',refresh));refresh().catch(()=>{document.querySelector('#results').textContent='Could not load catalogue. Check the API service.'});
+</script>
+</body>
+</html>
