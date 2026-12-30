@@ -13,4 +13,4 @@ for (const file of htmlFiles) {
     checked += 1;
   }
 }
-console.log(\`Validated \${checked} inline scripts across \${htmlFiles.length} HTML pages.\`);
+console.log("Validated " + checked + " inline scripts across " + htmlFiles.length + " HTML pages.");
