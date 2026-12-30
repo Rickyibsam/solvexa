@@ -3,5 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
+.neon
 .DS_Store
 *.log
