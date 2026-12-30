@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Developer Studio — Solvexa</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--text:#edf4ff;--muted:#91a4bd;--blue:#6da8ff;--cyan:#62d6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#1b3b61 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1250px;margin:auto;padding:28px clamp(15px,4vw,48px)}a{color:var(--blue);text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.13em;font-size:21px}.brand span{color:var(--cyan)}.back,.tab,button,select,input,textarea{font:inherit;border-radius:9px}
+.back{border:1px solid var(--line);padding:8px 12px;color:#c5d8ef}
+h1{font-size:clamp(30px,5vw,42px);margin:30px 0 5px}.muted{color:var(--muted)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab{background:#101c2d;border:1px solid var(--line);color:#c6d8ef;padding:9px 12px;cursor:pointer}.tab.active{background:#1d3a58;border-color:#4776a3;color:white}
+.panel{background:linear-gradient(145deg,#142238,#101b2c);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#0d1929;border:1px solid #263a53;border-radius:11px;padding:15px}
+label{display:block;color:#b9c9dc;font-size:12px;margin:10px 0 6px}input,select,textarea{width:100%;background:#0b1626;border:1px solid #30435d;color:var(--text);padding:10px 12px}textarea{min-height:160px;resize:vertical;font:12px/1.5 ui-monospace,monospace}
+button{border:0;background:linear-gradient(90deg,#387bd2,#269d9a);color:white;font-weight:700;padding:10px 13px;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#20334d;border:1px solid #39516d}button:disabled{opacity:.5}
+.small{font-size:12px;color:var(--muted)}.status{margin:12px 0;color:#a8d9d4}.list{display:grid;gap:8px}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:11px;background:#0b1727;border:1px solid #263a53;border-radius:9px;align-items:center}.rowitem p{margin:2px 0;color:var(--muted);font-size:12px}.output{white-space:pre-wrap;overflow:auto;background:#08111e;border:1px solid #26364d;border-radius:9px;padding:13px;max-height:400px;font:12px/1.55 ui-monospace,monospace;color:#cce2ff}
+[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.rowitem{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<header><div class="brand">SOLV<span>EXA</span> / DEVELOPER STUDIO</div><a class="back" href="/">← Back to workspace</a></header>
+<h1>Developer Studio</h1><p class="muted">Build, learn, test and prepare integrations in one workspace. Your learning progress is saved in this browser.</p>
+<nav class="nav" id="tabs">
+<button class="tab active" data-tab="learn">Build Your Own X</button><button class="tab" data-tab="awesome">Awesome Library</button><button class="tab" data-tab="practice">Coding Practice</button><button class="tab" data-tab="api">Public APIs</button><button class="tab" data-tab="workflow">Workflow Builder</button><button class="tab" data-tab="ollama">Ollama Connector</button><button class="tab" data-tab="kube">Kubernetes Tools</button><button class="tab" data-tab="native">React Native Starter</button>
+</nav>
+<section id="learn" class="module panel">
+<h2>Build Your Own X — learning paths</h2><p class="muted">Follow practical milestones and mark each step as you complete it.</p><div class="grid" id="paths"></div><p class="small">Progress is stored locally in this browser; sign-in sync is not enabled yet.</p>
+</section>
+<section id="awesome" class="module panel" hidden>
+<h2>Awesome Library</h2><p class="muted">Search a starter collection of developer tools and learning resources.</p>
+<input id="resourceSearch" placeholder="Search tools, topics or categories"><div class="list" id="resources" style="margin-top:14px"></div>
+</section>
+<section id="practice" class="module panel" hidden>
+<h2>Coding Practice</h2><p class="muted">Solve beginner JavaScript challenges. The checker uses safe text-based rules; it does not execute submitted code.</p>
+<div class="grid"><div><label for="challenge">Challenge</label><select id="challenge"><option value="greet">Create a greeting function</option><option value="array">Find the largest array value</option><option value="loop">Write a loop</option></select><p id="prompt" class="small"></p></div><div><label for="answer">Your JavaScript solution</label><textarea id="answer" placeholder="Write your solution here..."></textarea><button id="checkAnswer">Check solution</button><button class="secondary" id="showHint">Show hint</button><p class="status" id="practiceStatus" role="status"></p></div></div>
+</section>
+<section id="api" class="module panel" hidden>
+<h2>Public APIs</h2><p class="muted">The live API tester supports curated public endpoints and displays real responses.</p><a href="/lab.html">Open API Testing Lab →</a>
+</section>
+<section id="workflow" class="module panel" hidden>
+<h2>Visual Workflow Blueprint Builder</h2><p class="muted">Create a workflow outline and export portable JSON. This prepares workflows; it does not claim a connected n8n server is running.</p>
+<div class="grid"><div><label for="wfName">Workflow name</label><input id="wfName" value="My first workflow"><label for="wfTrigger">Trigger</label><select id="wfTrigger"><option>Manual Trigger</option><option>Webhook Trigger</option><option>Schedule Trigger</option></select><label for="wfAction">Action</label><select id="wfAction"><option>Send HTTP Request</option><option>Send Email</option><option>Transform Data</option><option>Save to Database</option></select><button id="addWorkflow">Add workflow step</button><button class="secondary" id="exportWorkflow">Export JSON</button></div><div><label>Workflow preview</label><pre class="output" id="workflowPreview">No workflow created yet.</pre></div></div><p class="small">Live execution requires an n8n instance and credentials. No external workflow service or paid plan is activated.</p>
+</section>
+<section id="ollama" class="module panel" hidden>
+<h2>Ollama Connector</h2><p class="muted">Check an Ollama server you control and list its locally available models.</p>
+<label for="ollamaUrl">Ollama server URL</label><input id="ollamaUrl" value="http://localhost:11434" placeholder="http://localhost:11434"><button id="checkOllama">Check connection</button><p id="ollamaStatus" class="status" role="status">Not connected.</p><pre id="ollamaModels" class="output">Models will appear here.</pre>
+<p class="small">Your Ollama server must be running and allow browser-origin requests (OLLAMA_ORIGINS). A hosted Solvexa server cannot access your PC's localhost. This connector does not download models or purchase compute.</p>
+</section>
+<section id="kube" class="module panel" hidden>
+<h2>Kubernetes Manifest Builder</h2><p class="muted">Generate a basic Deployment and Service YAML for review and use with your own cluster.</p>
+<div class="grid"><div><label for="appName">Application name</label><input id="appName" value="sample-app" pattern="[a-z0-9-]+"><label for="imageName">Container image</label><input id="imageName" value="nginx:stable"><label for="replicas">Replicas</label><input id="replicas" type="number" min="1" max="10" value="2"><label for="containerPort">Container port</label><input id="containerPort" type="number" min="1" max="65535" value="80"><button id="generateKube">Generate YAML</button><button class="secondary" id="downloadKube">Download YAML</button></div><pre class="output" id="kubeOutput">Manifest preview will appear here.</pre></div>
+<p class="small">This generates manifests only. Cluster access, kubeconfig storage and live resource changes are not enabled.</p>
+</section>
+<section id="native" class="module panel" hidden>
+<h2>React Native Starter</h2><p class="muted">Generate a simple Expo-compatible App.js starter and save it as a file.</p>
+<label for="appTitle">App title</label><input id="appTitle" value="My Solvexa App"><label for="appMessage">Welcome message</label><input id="appMessage" value="Build something useful."><button id="generateNative">Generate App.js</button><button class="secondary" id="downloadNative">Download App.js</button><pre class="output" id="nativeOutput">Starter code will appear here.</pre>
+<p class="small">This creates starter source code. Building and signing mobile binaries requires the React Native/Expo toolchain on a development machine or build runner.</p>
+</section>
+<footer class="small" style="margin:24px 0">Solvexa Developer Studio · Free-first · External runtimes remain under your control.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.module').forEach(x=>x.hidden=x.id!==b.dataset.tab)});
+const paths=[
+{title:'Build a REST API',steps:['Understand HTTP methods and status codes','Design resource routes','Validate request input','Connect a database','Add authentication and tests']},
+{title:'Build a JavaScript Framework',steps:['Create a component model','Implement state updates','Add event handling','Build a router','Write unit tests']},
+{title:'Build a Search Engine',steps:['Collect sample documents','Tokenize and normalize text','Build an inverted index','Rank search results','Add filters and pagination']}
+];
+const saved=JSON.parse(localStorage.getItem('solvexa-learning-progress')||'{}');
+$('#paths').innerHTML=paths.map((p,i)=>'<article class="card"><h3>'+p.title+'</h3>'+p.steps.map((s,j)=>'<label><input type="checkbox" data-progress="'+i+'-'+j+'" style="width:auto;margin-right:8px">'+s+'</label>').join('')+'</article>').join('');
+document.querySelectorAll('[data-progress]').forEach(c=>{c.checked=!!saved[c.dataset.progress];c.addEventListener('change',()=>{saved[c.dataset.progress]=c.checked;localStorage.setItem('solvexa-learning-progress',JSON.stringify(saved))})});
+const resources=[
+['Git','Version control','https://git-scm.com/docs','Source control'],
+['MDN Web Docs','HTML, CSS and JavaScript','https://developer.mozilla.org/','Web development'],
+['TypeScript','Typed JavaScript','https://www.typescriptlang.org/docs/','Programming'],
+['Node.js','JavaScript runtime','https://nodejs.org/docs/latest/api/','Backend'],
+['PostgreSQL','Relational database','https://www.postgresql.org/docs/','Database'],
+['Docker','Container platform','https://docs.docker.com/','DevOps'],
+['Kubernetes','Container orchestration','https://kubernetes.io/docs/','DevOps'],
+['React Native','Mobile app framework','https://reactnative.dev/docs/getting-started','Mobile'],
+['freeCodeCamp','Free coding curriculum','https://www.freecodecamp.org/learn/','Learning'],
+['Ollama','Run local language models','https://ollama.com/','AI'],
+['n8n','Workflow automation','https://docs.n8n.io/','Automation'],
+['Build Your Own X','Project-based learning list','https://github.com/codecrafters-io/build-your-own-x','Learning']
+];
+function renderResources(){const q=$('#resourceSearch').value.toLowerCase();$('#resources').innerHTML=resources.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>'<div class="rowitem"><div><b>'+x[0]+'</b><p>'+x[1]+' · '+x[3]+'</p></div><a href="'+x[2]+'" target="_blank" rel="noopener noreferrer">Official resource ↗</a></div>').join('')||'<p class="muted">No matching resources.</p>'}
+$('#resourceSearch').addEventListener('input',renderResources);renderResources();
+const challenges={greet:{prompt:'Write a function named greet that accepts a name and returns a greeting string.',hint:'Use function greet(name) and return a string containing name.',test:s=>/function\s+greet\s*\(\s*name\s*\)/.test(s)&&/return\s+/.test(s)&&/name/.test(s)},array:{prompt:'Write a function named largest that accepts an array and returns its largest value.',hint:'Consider Math.max with the spread operator, or a loop.',test:s=>/function\s+largest\s*\(/.test(s)&&/(Math\.max|for\s*\(|reduce\s*\()/.test(s)&&/return\s+/.test(s)},loop:{prompt:'Write a function named countToFive that uses a loop and returns an array of numbers 1 through 5.',hint:'Create an array, use for/while, push values, then return it.',test:s=>/function\s+countToFive\s*\(/.test(s)&&/(for\s*\(|while\s*\()/.test(s)&&/return\s+/.test(s)}};
+function showChallenge(){$('#prompt').textContent=challenges[$('#challenge').value].prompt;$('#answer').value='';$('#practiceStatus').textContent=''}
+$('#challenge').addEventListener('change',showChallenge);showChallenge();
+$('#checkAnswer').onclick=()=>{$('#practiceStatus').textContent=challenges[$('#challenge').value].test($('#answer').value)?'Structure check passed. Review and run your code in your own JavaScript environment.':'Not quite yet. Check the required function name, return statement and approach.'};
+$('#showHint').onclick=()=>{$('#practiceStatus').textContent=challenges[$('#challenge').value].hint};
+let wf={name:'',nodes:[]};
+$('#addWorkflow').onclick=()=>{wf.name=$('#wfName').value.trim()||'Untitled workflow';wf.nodes=[{id:'trigger-1',type:$('#wfTrigger').value},{id:'action-1',type:$('#wfAction').value}];$('#workflowPreview').textContent=JSON.stringify({name:wf.name,nodes:wf.nodes,connections:{'trigger-1':['action-1']}},null,2)};
+$('#exportWorkflow').onclick=()=>{if(!wf.nodes.length)$('#addWorkflow').click();download('workflow-blueprint.json',JSON.stringify({name:wf.name,nodes:wf.nodes,connections:{'trigger-1':['action-1']}},null,2),'application/json')};
+$('#checkOllama').onclick=async()=>{const url=$('#ollamaUrl').value.replace(/\/$/,'');$('#ollamaStatus').textContent='Checking /api/tags…';try{const r=await fetch(url+'/api/tags',{signal:AbortSignal.timeout(5000)});if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();$('#ollamaStatus').textContent='Connected successfully.';$('#ollamaModels').textContent=JSON.stringify(data.models||data,null,2)}catch(e){$('#ollamaStatus').textContent='Connection failed: '+e.message+' — verify server URL, Ollama status and OLLAMA_ORIGINS.';$('#ollamaModels').textContent='No model list received.'}};
+function kubeYaml(){const n=$('#appName').value.trim(),img=$('#imageName').value.trim(),rep=Math.max(1,Math.min(10,Number($('#replicas').value)||1)),port=Math.max(1,Math.min(65535,Number($('#containerPort').value)||80));if(!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(n)||!img)return 'Invalid app name or image.';return 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: '+n+'\nspec:\n  replicas: '+rep+'\n  selector:\n    matchLabels:\n      app: '+n+'\n  template:\n    metadata:\n      labels:\n        app: '+n+'\n    spec:\n      containers:\n        - name: '+n+'\n          image: '+img+'\n          ports:\n            - containerPort: '+port+'\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: '+n+'\nspec:\n  selector:\n    app: '+n+'\n  ports:\n    - port: '+port+'\n      targetPort: '+port+'\n  type: ClusterIP\n'}
+$('#generateKube').onclick=()=>$('#kubeOutput').textContent=kubeYaml();$('#downloadKube').onclick=()=>download('kubernetes-manifest.yaml',kubeYaml(),'text/yaml');
+let nativeCode='';function makeNative(){const title=$('#appTitle').value.replace(/[<>]/g,'').slice(0,80),message=$('#appMessage').value.replace(/[<>]/g,'').slice(0,160);return "import React from 'react';\nimport { SafeAreaView, Text, StyleSheet } from 'react-native';\n\nexport default function App() {\n  return (\n    <SafeAreaView style={styles.container}>\n      <Text style={styles.title}>"+title.replace(/'/g,"\\'")+"</Text>\n      <Text style={styles.message}>"+message.replace(/'/g,"\\'")+"</Text>\n    </SafeAreaView>\n  );\n}\n\nconst styles = StyleSheet.create({\n  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },\n  title: { fontSize: 28, fontWeight: '700', marginBottom: 12 },\n  message: { fontSize: 16, textAlign: 'center' }\n});\n"}
+$('#generateNative').onclick=()=>{nativeCode=makeNative();$('#nativeOutput').textContent=nativeCode};$('#downloadNative').onclick=()=>{if(!nativeCode)nativeCode=makeNative();download('App.js',nativeCode,'text/javascript')};
+function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+</script></body></html>
