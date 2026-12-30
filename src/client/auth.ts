@@ -10,6 +10,7 @@ const submit = document.querySelector<HTMLButtonElement>("#auth-submit")!;
 const nameField = document.querySelector<HTMLElement>("#name-field")!;
 const nameInput = document.querySelector<HTMLInputElement>("#auth-name")!;
 const emailInput = document.querySelector<HTMLInputElement>("#auth-email")!;
+const emailField = emailInput.closest<HTMLElement>(".auth-field")!;
 const passwordInput = document.querySelector<HTMLInputElement>("#auth-password")!;
 const message = document.querySelector<HTMLElement>("#auth-message")!;
 const modeSwitch = document.querySelector<HTMLButtonElement>("#auth-mode-switch")!;
@@ -28,6 +29,7 @@ function setMode(next: "signin" | "signup" | "reset") {
   form.reset();
   showMessage("");
   nameField.hidden = next !== "signup";
+  emailField.hidden = next === "reset";
   passwordInput.autocomplete = next === "signup" ? "new-password" : "current-password";
   title.textContent = next === "signup" ? "Create your account" : next === "reset" ? "Reset your password" : "Welcome back";
   submit.textContent = next === "signup" ? "Create account" : next === "reset" ? "Save new password" : "Sign in";
@@ -35,7 +37,7 @@ function setMode(next: "signin" | "signup" | "reset") {
   modeSwitch.textContent = next === "signup" ? "Already have an account? Sign in" : "New to Solvexa? Create account";
   forgot.hidden = next !== "signin";
   passwordInput.hidden = next === "reset" ? false : false;
-  passwordInput.required = next !== "reset" || true;
+  passwordInput.required = true;
   passwordInput.placeholder = next === "reset" ? "New password (at least 8 characters)" : "Password";
   passwordInput.minLength = 8;
   if (next === "reset") {
@@ -123,11 +125,11 @@ signOut.addEventListener("click", async () => {
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("reset") === "1" && params.get("token")) setMode("reset");
+  if (params.get("reset") === "1") setMode("reset");
   else setMode("signin");
   try {
     const signedIn = await refreshSession();
-    if (!signedIn && params.get("reset") === "1") showMessage("Enter a new password from your reset email.");
+    if (!signedIn && params.get("reset") === "1") showMessage(params.get("token") ? "Enter a new password from your reset email." : "Reset link is missing its token. Request another reset email.", !params.get("token"));
   } catch {
     showMessage("Could not reach the sign-in service. Please refresh in a moment.", true);
   }
