@@ -1,0 +1,58 @@
+import express from "express";
+import helmet from "helmet";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const app = express();
+const port = Number(process.env.PORT ?? 10000);
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+app.disable("x-powered-by");
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.json({ limit: "100kb" }));
+
+type CatalogueEntry = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  auth: "none" | "api-key" | "oauth";
+  pricing: "free" | "freemium" | "unknown";
+  docsUrl: string;
+  websiteUrl: string;
+};
+
+const catalogue: CatalogueEntry[] = [
+  { id: "open-meteo", name: "Open-Meteo", category: "Weather", description: "Weather forecasts and historical weather data.", auth: "none", pricing: "free", docsUrl: "https://open-meteo.com/en/docs", websiteUrl: "https://open-meteo.com/" },
+  { id: "rest-countries", name: "REST Countries", category: "Geography", description: "Country names, flags, currencies and regional information.", auth: "none", pricing: "free", docsUrl: "https://restcountries.com/", websiteUrl: "https://restcountries.com/" },
+  { id: " frankfurter", name: "Frankfurter", category: "Finance", description: "Foreign exchange reference rates from the European Central Bank.", auth: "none", pricing: "free", docsUrl: "https://frankfurter.dev/", websiteUrl: "https://frankfurter.dev/" },
+  { id: "jsonplaceholder", name: "JSONPlaceholder", category: "Developer Tools", description: "Fake REST API for prototyping and testing.", auth: "none", pricing: "free", docsUrl: "https://jsonplaceholder.typicode.com/guide/", websiteUrl: "https://jsonplaceholder.typicode.com/" }
+];
+
+app.get("/health", (_req, res) => res.json({ status: "ok", service: "solvexa-api", version: "0.1.0" }));
+app.get("/api/stats", (_req, res) => res.json({
+  catalogueEntries: catalogue.length,
+  categories: new Set(catalogue.map((item) => item.category)).size,
+  noKey: catalogue.filter((item) => item.auth === "none").length,
+  status: "starter-catalogue"
+}));
+app.get("/api/catalogue", (req, res) => {
+  const q = String(req.query.q ?? "").trim().toLowerCase();
+  const category = String(req.query.category ?? "").trim().toLowerCase();
+  const auth = String(req.query.auth ?? "").trim().toLowerCase();
+  const pricing = String(req.query.pricing ?? "").trim().toLowerCase();
+  const results = catalogue.filter((item) =>
+    (!q || [item.name, item.category, item.description].some((value) => value.toLowerCase().includes(q))) &&
+    (!category || item.category.toLowerCase() === category) &&
+    (!auth || item.auth === auth) &&
+    (!pricing || item.pricing === pricing)
+  );
+  res.json({ items: results, total: results.length });
+});
+
+app.use(express.static(path.resolve(here, "../public")));
+app.get("*", (_req, res) => res.sendFile(path.resolve(here, "../public/index.html")));
+
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Solvexa listening on port ${port}`);
+});
