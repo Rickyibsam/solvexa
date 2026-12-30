@@ -28,8 +28,11 @@ if (authBaseUrl) {
       proxyReq(proxyReq, req) {
         // Neon Managed Auth validates Origin on sign-up/sign-in requests.
         proxyReq.setHeader("origin", "https://solvexa-74bx.onrender.com");
-        proxyReq.setHeader("x-forwarded-host", req.headers.host ?? "");
-        proxyReq.setHeader("x-forwarded-proto", req.headers["x-forwarded-proto"] ?? "https");
+        // Keep the upstream Host on Neon Auth's own hostname. Do not forward
+        // the public Render hostname as x-forwarded-host to Managed Auth.
+        proxyReq.setHeader("host", authBase.host);
+        proxyReq.removeHeader("x-forwarded-host");
+        proxyReq.setHeader("x-forwarded-proto", "https");
       },
       error(error, _req, res) {
         console.error("Neon Auth proxy error:", error.message);
