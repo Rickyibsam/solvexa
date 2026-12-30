@@ -25,7 +25,7 @@ type CatalogueEntry = {
 const catalogue: CatalogueEntry[] = [
   { id: "open-meteo", name: "Open-Meteo", category: "Weather", description: "Weather forecasts and historical weather data.", auth: "none", pricing: "free", docsUrl: "https://open-meteo.com/en/docs", websiteUrl: "https://open-meteo.com/" },
   { id: "rest-countries", name: "REST Countries", category: "Geography", description: "Country names, flags, currencies and regional information.", auth: "none", pricing: "free", docsUrl: "https://restcountries.com/", websiteUrl: "https://restcountries.com/" },
-  { id: " frankfurter", name: "Frankfurter", category: "Finance", description: "Foreign exchange reference rates from the European Central Bank.", auth: "none", pricing: "free", docsUrl: "https://frankfurter.dev/", websiteUrl: "https://frankfurter.dev/" },
+  { id: "frankfurter", name: "Frankfurter", category: "Finance", description: "Foreign exchange reference rates from the European Central Bank.", auth: "none", pricing: "free", docsUrl: "https://frankfurter.dev/", websiteUrl: "https://frankfurter.dev/" },
   { id: "jsonplaceholder", name: "JSONPlaceholder", category: "Developer Tools", description: "Fake REST API for prototyping and testing.", auth: "none", pricing: "free", docsUrl: "https://jsonplaceholder.typicode.com/guide/", websiteUrl: "https://jsonplaceholder.typicode.com/" }
 ];
 
