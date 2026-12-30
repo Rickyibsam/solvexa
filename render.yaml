@@ -9,3 +9,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
+      - key: NEON_AUTH_BASE_URL
+        value: https://ep-wandering-dust-bnjj3gjh.neonauth.c-10.us-east-2.aws.neon.tech/neondb/auth
