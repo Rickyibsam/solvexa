@@ -12,6 +12,20 @@ Solvexa is an independent, free-first API discovery, testing and automation work
 - Health Monitoring — scheduled availability and latency checks.
 - Toolbox — practical utilities and developer helpers.
 
+## Open-source project hub (first delivery)
+
+A category-based discovery page is available at `/open-source.html` and linked from the dashboard. It includes:
+- Build Your Own X — Learn & Build
+- Awesome — Developer Resources
+- Public APIs — API Directory
+- freeCodeCamp — Coding Education
+- n8n — Workflow Automation
+- Ollama — AI Models
+- Kubernetes — Cloud & DevOps
+- React Native — Mobile Development
+
+The hub supports live text search, category filters, and sorting by the approximate popularity figures supplied in the project brief. Each project links to its upstream GitHub repository and official documentation. This is a discovery/catalogue integration, not a claim that upstream engines have been installed, forked, or embedded. Any deeper integration requires a separate license, security, dependency, compute-cost and attribution review. No paid service is enabled.
+
 ## Current milestone: foundation (v0.1.0)
 - Responsive dashboard shell.
 - Express + TypeScript server.
