@@ -12,13 +12,13 @@ const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "100kb" }));
 
-// Keep Neon Auth on the same browser origin so its session cookie works on Render.
+// Proxy Neon Auth before express.json(): the proxy must receive the untouched
+// request stream, otherwise parsed POST bodies can arrive upstream empty.
 if (authBaseUrl) {
   const authBase = new URL(authBaseUrl);
   app.use(createProxyMiddleware({
-    pathFilter: "/api/auth",
+    pathFilter: (path) => path === "/api/auth" || path.startsWith("/api/auth/"),
     target: authBase.origin,
     changeOrigin: true,
     cookieDomainRewrite: "",
@@ -26,11 +26,19 @@ if (authBaseUrl) {
       authBase.pathname.replace(/\/$/, "") + requestPath.replace(/^\/api\/auth/, ""),
     on: {
       proxyReq(proxyReq, req) {
-        // Neon Managed Auth validates Origin on sign-up/sign-in POST requests.
-        // Always send the exact production origin registered in Neon Auth.
+        // Neon Managed Auth validates Origin on sign-up/sign-in requests.
         proxyReq.setHeader("origin", "https://solvexa-74bx.onrender.com");
         proxyReq.setHeader("x-forwarded-host", req.headers.host ?? "");
         proxyReq.setHeader("x-forwarded-proto", req.headers["x-forwarded-proto"] ?? "https");
+      },
+      error(error, _req, res) {
+        console.error("Neon Auth proxy error:", error.message);
+        if ("writeHead" in res && !res.headersSent) {
+          res.writeHead(502, { "content-type": "application/json" });
+        }
+        if ("end" in res && !res.writableEnded) {
+          res.end(JSON.stringify({ error: "Neon Auth service is temporarily unreachable." }));
+        }
       }
     }
   }));
@@ -39,6 +47,9 @@ if (authBaseUrl) {
     res.status(503).json({ error: "Neon Auth is not configured on this deployment." })
   );
 }
+
+// Parse JSON only after the auth proxy has had first access to the raw stream.
+app.use(express.json({ limit: "100kb" }));
 
 type CatalogueEntry = {
   id: string;
