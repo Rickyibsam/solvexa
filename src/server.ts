@@ -63,13 +63,14 @@ type CatalogueEntry = {
   pricing: "free" | "freemium" | "unknown";
   docsUrl: string;
   websiteUrl: string;
+  testUrl?: string;
 };
 
 const catalogue: CatalogueEntry[] = [
-  { id: "open-meteo", name: "Open-Meteo", category: "Weather", description: "Weather forecasts and historical weather data.", auth: "none", pricing: "free", docsUrl: "https://open-meteo.com/en/docs", websiteUrl: "https://open-meteo.com/" },
-  { id: "rest-countries", name: "REST Countries", category: "Geography", description: "Country names, flags, currencies and regional information.", auth: "none", pricing: "free", docsUrl: "https://restcountries.com/", websiteUrl: "https://restcountries.com/" },
-  { id: "frankfurter", name: "Frankfurter", category: "Finance", description: "Foreign exchange reference rates from the European Central Bank.", auth: "none", pricing: "free", docsUrl: "https://frankfurter.dev/", websiteUrl: "https://frankfurter.dev/" },
-  { id: "jsonplaceholder", name: "JSONPlaceholder", category: "Developer Tools", description: "Fake REST API for prototyping and testing.", auth: "none", pricing: "free", docsUrl: "https://jsonplaceholder.typicode.com/guide/", websiteUrl: "https://jsonplaceholder.typicode.com/" }
+  { id: "open-meteo", name: "Open-Meteo", category: "Weather", description: "Weather forecasts and historical weather data.", auth: "none", pricing: "free", docsUrl: "https://open-meteo.com/en/docs", websiteUrl: "https://open-meteo.com/", testUrl: "https://api.open-meteo.com/v1/forecast?latitude=33.6844&longitude=73.0479&current=temperature_2m,relative_humidity_2m" },
+  { id: "rest-countries", name: "REST Countries", category: "Geography", description: "Country names, flags, currencies and regional information.", auth: "none", pricing: "free", docsUrl: "https://restcountries.com/", websiteUrl: "https://restcountries.com/", testUrl: "https://restcountries.com/v3.1/name/canada" },
+  { id: "frankfurter", name: "Frankfurter", category: "Finance", description: "Foreign exchange reference rates from the European Central Bank.", auth: "none", pricing: "free", docsUrl: "https://frankfurter.dev/", websiteUrl: "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,PKR" , testUrl: "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,PKR" },
+  { id: "jsonplaceholder", name: "JSONPlaceholder", category: "Developer Tools", description: "Fake REST API for prototyping and testing.", auth: "none", pricing: "free", docsUrl: "https://jsonplaceholder.typicode.com/guide/", websiteUrl: "https://jsonplaceholder.typicode.com/", testUrl: "https://jsonplaceholder.typicode.com/posts/1" }
 ];
 
 app.get("/health", (_req, res) => res.json({ status: "ok", service: "solvexa-api", version: "0.1.0", authProxy: Boolean(authBaseUrl) }));
@@ -93,6 +94,58 @@ app.get("/api/catalogue", (req, res) => {
   res.json({ items: results, total: results.length });
 });
 
+
+app.post("/api/lab/run", async (req, res) => {
+  const serviceId = String(req.body?.serviceId ?? "");
+  const service = catalogue.find((item) => item.id === serviceId);
+  if (!service || !service.testUrl) {
+    return res.status(400).json({ error: "Choose a supported demo API." });
+  }
+  const started = Date.now();
+  try {
+    // Only curated, fixed HTTPS endpoints are callable here. Users cannot submit
+    // arbitrary URLs, methods, headers, or request bodies (SSRF protection).
+    const upstream = await fetch(service.testUrl, {
+      method: "GET",
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(8000)
+    });
+    // Enforce the response cap while streaming; do not buffer an unbounded
+    // upstream body and truncate it only after memory has already been used.
+    const reader = upstream.body?.getReader();
+    const decoder = new TextDecoder();
+    let body = "";
+    let totalBytes = 0;
+    let truncated = false;
+    if (reader) {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        const remaining = 50000 - totalBytes;
+        if (remaining > 0) body += decoder.decode(chunk.value.subarray(0, remaining), { stream: true });
+        totalBytes += chunk.value.byteLength;
+        if (totalBytes >= 50000) {
+          truncated = true;
+          await reader.cancel();
+          break;
+        }
+      }
+      body += decoder.decode();
+    }
+    return res.status(200).json({
+      service: service.name,
+      upstreamStatus: upstream.status,
+      ok: upstream.ok,
+      contentType: upstream.headers.get("content-type") ?? "unknown",
+      elapsedMs: Date.now() - started,
+      truncated,
+      body
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Upstream request failed";
+    return res.status(502).json({ error: "Demo API request failed", detail: message, elapsedMs: Date.now() - started });
+  }
+});
 app.use(express.static(path.resolve(here, "../public")));
 app.use((_req, res) => res.sendFile(path.resolve(here, "../public/index.html")));
 
