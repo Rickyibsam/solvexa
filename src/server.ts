@@ -51,7 +51,7 @@ app.get("/api/catalogue", (req, res) => {
 });
 
 app.use(express.static(path.resolve(here, "../public")));
-app.get("*", (_req, res) => res.sendFile(path.resolve(here, "../public/index.html")));
+app.use((_req, res) => res.sendFile(path.resolve(here, "../public/index.html")));
 
 app.listen(port, "0.0.0.0", () => {
   console.log(`Solvexa listening on port ${port}`);
