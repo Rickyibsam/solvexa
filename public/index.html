@@ -14,16 +14,39 @@
     .panel{padding:20px;margin-top:18px}.searchrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.searchrow input,.searchrow select{background:#0b1626;border:1px solid #30435d;border-radius:9px;color:var(--text);padding:11px 12px;min-width:180px}.searchrow input{flex:1}.items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.item{padding:14px;background:#0d1929;border:1px solid #263a53;border-radius:10px}.itemhead{display:flex;justify-content:space-between;gap:10px}.item p{font-size:13px;color:var(--muted)}.chip{font-size:10px;color:#9ddbd6;background:#153b3b;padding:4px 8px;border-radius:99px}.item a{color:var(--blue);font-size:12px;text-decoration:none}.empty{color:var(--muted);padding:20px;text-align:center}
     footer{color:#60758e;font-size:11px;margin:30px 0}.menu{display:none}
     @media(max-width:950px){.shell{grid-template-columns:1fr}.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{padding:25px 16px}.stats,.tools,.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.pill{white-space:normal}}
+      [hidden]{display:none!important}
+    .auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#1b3b61 0,transparent 55%),var(--bg)}
+    .auth-card{width:min(100%,430px);padding:32px;background:linear-gradient(145deg,#142238,#101b2c);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px #0008}
+    .auth-logo{font-size:23px;font-weight:850;letter-spacing:.12em}.auth-logo span{color:var(--cyan)}.auth-card h1{font-size:27px;margin:28px 0 6px}.auth-sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+    .auth-field{display:block;margin:13px 0}.auth-field span{display:block;color:#b7c7dc;font-size:12px;margin-bottom:6px}.auth-field input{width:100%;padding:12px 13px;background:#0b1626;border:1px solid #30435d;border-radius:9px;color:var(--text);font:inherit;outline:none}.auth-field input:focus{border-color:var(--blue)}
+    .auth-submit{width:100%;margin-top:10px;padding:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#387bd2,#269d9a);color:white;font-weight:750;cursor:pointer}.auth-submit:disabled{opacity:.55;cursor:wait}.auth-link{border:0;background:none;color:#9bc4ff;cursor:pointer;padding:12px 4px;font:inherit;font-size:12px}.auth-links{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.auth-message{min-height:22px;margin:12px 0 0;font-size:12px;color:#9bc4ff}.auth-message[data-kind=error]{color:#ff9c9c}.auth-foot{margin-top:18px;color:#657d99;font-size:11px;text-align:center}
+    .account-actions{display:flex;align-items:center;gap:12px}.account-actions small{color:var(--muted);font-size:12px}.account-actions button{border:1px solid #31536e;border-radius:99px;padding:7px 12px;background:transparent;color:#b9d8ff;cursor:pointer}
   </style>
 </head>
 <body>
-<div class="shell">
+<section class="auth-gate" id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-logo">SOLV<span>EXA</span></div>
+    <h1 id="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to access your Solvexa workspace.</p>
+    <form id="auth-form">
+      <label class="auth-field" id="name-field" hidden><span>Your name</span><input id="auth-name" autocomplete="name" placeholder="Full name"></label>
+      <label class="auth-field"><span>Email address</span><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label class="auth-field"><span>Password</span><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Password"></label>
+      <button class="auth-submit" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <div class="auth-links"><button class="auth-link" id="auth-mode-switch" type="button">New to Solvexa? Create account</button><button class="auth-link" id="forgot-password" type="button">Forgot password?</button></div>
+    <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+    <p class="auth-foot">Secure account access powered by Neon Auth.</p>
+  </div>
+</section>
+<div class="shell" id="app-shell" hidden>
   <aside class="side">
     <div class="brand">SOLV<span>EXA</span></div><div class="tag">Tools that work together.</div>
     <nav class="nav"><div class="navlabel">WORKSPACE</div><a class="active" href="#overview">◈ &nbsp; Overview</a><a href="#directory">⌕ &nbsp; API Directory</a><a href="#lab">⌘ &nbsp; Testing Lab</a><a href="#research">✧ &nbsp; AI Research</a><a href="#automation">⤳ &nbsp; Automation</a><div class="navlabel">OPERATIONS</div><a href="#monitoring">◉ &nbsp; Monitoring</a><a href="#settings">⚙ &nbsp; Settings</a><small>Independent platform<br>Version 0.1.0 · Foundation</small></nav>
   </aside>
   <main id="overview">
-    <div class="top"><div><div class="eyebrow">SOLVEXA WORKSPACE</div><h1>Discover. Connect. Automate.</h1><p class="sub">A single workspace for APIs, useful tools and intelligent workflows.</p></div><div class="pill">● System foundation online</div></div>
+    <div class="top"><div><div class="eyebrow">SOLVEXA WORKSPACE</div><h1>Discover. Connect. Automate.</h1><p class="sub">A single workspace for APIs, useful tools and intelligent workflows.</p></div><div class="account-actions"><div class="pill">● System foundation online</div><small id="signed-in-user"></small><button id="sign-out" type="button">Sign out</button></div></div>
     <section class="stats"><div class="stat"><strong id="count">—</strong><span>Catalogue entries</span></div><div class="stat"><strong id="categories">—</strong><span>Categories</span></div><div class="stat"><strong id="nokey">—</strong><span>No-key APIs</span></div><div class="stat"><strong>v0.1</strong><span>Platform version</span></div></section>
     <div class="sectionhead"><div><h2>Workspace modules</h2><p>Core areas planned for the platform</p></div></div>
     <section class="tools">
@@ -50,5 +73,6 @@ const target=document.querySelector('#results');target.innerHTML='';if(!data.ite
 for(const item of data.items){const el=document.createElement('article');el.className='item';const head=document.createElement('div');head.className='itemhead';const title=document.createElement('b');title.textContent=item.name;const chip=document.createElement('span');chip.className='chip';chip.textContent=item.auth==='none'?'No key':item.auth;head.append(title,chip);const desc=document.createElement('p');desc.textContent=item.description;const link=document.createElement('a');link.href=item.docsUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Official documentation ↗';el.append(head,desc,link);target.append(el);}}
 document.querySelectorAll('#query,#pricing,#auth').forEach(el=>el.addEventListener('input',refresh));refresh().catch(()=>{document.querySelector('#results').textContent='Could not load catalogue. Check the API service.'});
 </script>
+  <script src="/auth.bundle.js" defer></script>
 </body>
 </html>
