@@ -25,7 +25,7 @@ button{border:0;background:linear-gradient(90deg,#387bd2,#269d9a);color:white;fo
 <button class="tab active" data-tab="learn">Build Your Own X</button><button class="tab" data-tab="awesome">Awesome Library</button><button class="tab" data-tab="practice">Coding Practice</button><button class="tab" data-tab="api">Public APIs</button><button class="tab" data-tab="workflow">Workflow Builder</button><button class="tab" data-tab="ollama">Ollama Connector</button><button class="tab" data-tab="kube">Kubernetes Tools</button><button class="tab" data-tab="native">React Native Starter</button>
 </nav>
 <section id="learn" class="module panel">
-<h2>Build Your Own X — learning paths</h2><p class="muted">Follow practical milestones and mark each step as you complete it.</p><div class="grid" id="paths"></div><p class="small">Progress is stored locally in this browser; sign-in sync is not enabled yet.</p>
+<h2>Build Your Own X — learning paths</h2><p class="muted">Follow practical milestones and mark each step as you complete it.</p><button id="exportProgress">Export progress backup</button><button class="secondary" id="importProgressButton">Import progress backup</button><input id="importProgressFile" type="file" accept="application/json" hidden><p id="progressStatus" class="small" role="status"></p><div class="grid" id="paths"></div><p class="small">Progress is stored locally in this browser; use the backup buttons to move it between browsers. Account sync is not enabled yet.</p>
 </section>
 <section id="awesome" class="module panel" hidden>
 <h2>Awesome Library</h2><p class="muted">Search a starter collection of developer tools and learning resources.</p>
@@ -67,9 +67,12 @@ const paths=[
 {title:'Build a JavaScript Framework',steps:['Create a component model','Implement state updates','Add event handling','Build a router','Write unit tests']},
 {title:'Build a Search Engine',steps:['Collect sample documents','Tokenize and normalize text','Build an inverted index','Rank search results','Add filters and pagination']}
 ];
-const saved=JSON.parse(localStorage.getItem('solvexa-learning-progress')||'{}');
+let saved={};try{saved=JSON.parse(localStorage.getItem('solvexa-learning-progress')||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={}}catch{saved={}}
 $('#paths').innerHTML=paths.map((p,i)=>'<article class="card"><h3>'+p.title+'</h3>'+p.steps.map((s,j)=>'<label><input type="checkbox" data-progress="'+i+'-'+j+'" style="width:auto;margin-right:8px">'+s+'</label>').join('')+'</article>').join('');
 document.querySelectorAll('[data-progress]').forEach(c=>{c.checked=!!saved[c.dataset.progress];c.addEventListener('change',()=>{saved[c.dataset.progress]=c.checked;localStorage.setItem('solvexa-learning-progress',JSON.stringify(saved))})});
+$('#exportProgress').onclick=()=>download('solvexa-learning-progress.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),progress:saved},null,2),'application/json');
+$('#importProgressButton').onclick=()=>$('#importProgressFile').click();
+$('#importProgressFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=data.progress;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Backup file format is not valid.');for(const [key,value] of Object.entries(incoming)){if(/^\\d+-\\d+$/.test(key)&&typeof value==='boolean')saved[key]=value}localStorage.setItem('solvexa-learning-progress',JSON.stringify(saved));document.querySelectorAll('[data-progress]').forEach(box=>box.checked=!!saved[box.dataset.progress]);$('#progressStatus').textContent='Progress backup imported successfully.'}catch(err){$('#progressStatus').textContent='Could not import backup: '+err.message}finally{e.target.value=''}};
 const resources=[
 ['Git','Version control','https://git-scm.com/docs','Source control'],
 ['MDN Web Docs','HTML, CSS and JavaScript','https://developer.mozilla.org/','Web development'],
