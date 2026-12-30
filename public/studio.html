@@ -99,10 +99,10 @@ $('#checkAnswer').onclick=()=>{
  const safeCode=JSON.stringify(code).replace(/</g,'\\u003c');
  const safeCases=JSON.stringify(cases);
  const frame=document.createElement('iframe');frame.sandbox='allow-scripts';frame.hidden=true;
- frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; script-src \\'unsafe-inline\\' \\'unsafe-eval\\'; connect-src \\'none\\'; img-src data:; style-src \\'unsafe-inline\\'"><script>const code='+safeCode+';const cases='+safeCases+';const results=[];try{for(const t of cases){let value=new Function(code+"; return "+t.call+";")();let pass=t.mode==="json"?JSON.stringify(value)===JSON.stringify(t.expect):value===t.expect;results.push({pass,call:t.call,expected:t.expect,actual:value})}}catch(e){results.push({pass:false,error:String(e)})}parent.postMessage({type:"solvexa-code-result",results}, "*");<\\/script>';
+ frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; script-src \\'unsafe-inline\\' \\'unsafe-eval\\'; connect-src \\'none\\'; img-src data:; style-src \\'unsafe-inline\\'"><script>const code='+safeCode+';const cases='+safeCases+';const results=[];try{for(const t of cases){let value=new Function(code+"; return "+t.call+";")();let pass=t.mode==="json"?JSON.stringify(value)===JSON.stringify(t.expect):value===t.expect;results.push({pass,call:t.call,expected:t.expect,actual:value})}}catch(e){results.push({pass:false,error:String(e)})}parent.postMessage({type:"solvexa-code-result",results}, "*");<\/script>';
  let finished=false;const cleanup=()=>{if(finished)return;finished=true;window.removeEventListener('message',listener);frame.remove()};
  const listener=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='solvexa-code-result')return;const results=e.data.results||[];$('#practiceStatus').textContent=results.map(r=>r.pass?'PASS '+r.call:'FAIL '+(r.call||r.error)+' — '+(r.error||('expected '+JSON.stringify(r.expected)+', got '+JSON.stringify(r.actual)))).join('\\n');cleanup()};
- window.addEventListener('message',listener);document.body.append(frame);frame.srcdoc=frame.srcdoc;
+ window.addEventListener('message',listener);document.body.append(frame);
  setTimeout(()=>{if(!finished){$('#practiceStatus').textContent='Execution timed out (2 seconds). Infinite loops are stopped by removing the isolated sandbox.';cleanup()}},2000);
 };
 $('#showHint').onclick=()=>{$('#practiceStatus').textContent=challenges[$('#challenge').value].hint};
