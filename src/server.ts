@@ -126,7 +126,7 @@ app.post("/api/lab/run", async (req, res) => {
     return res.status(502).json({ error: "Demo API request failed", detail: message, elapsedMs: Date.now() - started });
   }
 });
-\napp.use(express.static(path.resolve(here, "../public")));
+app.use(express.static(path.resolve(here, "../public")));
 app.use((_req, res) => res.sendFile(path.resolve(here, "../public/index.html")));
 
 app.listen(port, "0.0.0.0", () => {
