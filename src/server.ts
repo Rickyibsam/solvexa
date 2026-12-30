@@ -2,14 +2,40 @@ import express from "express";
 import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createProxyMiddleware } from "http-proxy-middleware";
 
 const app = express();
 const port = Number(process.env.PORT ?? 10000);
 const here = path.dirname(fileURLToPath(import.meta.url));
+const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "100kb" }));
+
+// Keep Neon Auth on the same browser origin so its session cookie works on Render.
+if (authBaseUrl) {
+  const authBase = new URL(authBaseUrl);
+  app.use(createProxyMiddleware({
+    pathFilter: "/api/auth",
+    target: authBase.origin,
+    changeOrigin: true,
+    cookieDomainRewrite: "",
+    pathRewrite: (requestPath) =>
+      authBase.pathname.replace(/\/$/, "") + requestPath.replace(/^\/api\/auth/, ""),
+    on: {
+      proxyReq(proxyReq, req) {
+        proxyReq.setHeader("x-forwarded-host", req.headers.host ?? "");
+        proxyReq.setHeader("x-forwarded-proto", req.headers["x-forwarded-proto"] ?? "https");
+      }
+    }
+  }));
+} else {
+  app.use("/api/auth", (_req, res) =>
+    res.status(503).json({ error: "Neon Auth is not configured on this deployment." })
+  );
+}
 
 type CatalogueEntry = {
   id: string;
@@ -29,7 +55,7 @@ const catalogue: CatalogueEntry[] = [
   { id: "jsonplaceholder", name: "JSONPlaceholder", category: "Developer Tools", description: "Fake REST API for prototyping and testing.", auth: "none", pricing: "free", docsUrl: "https://jsonplaceholder.typicode.com/guide/", websiteUrl: "https://jsonplaceholder.typicode.com/" }
 ];
 
-app.get("/health", (_req, res) => res.json({ status: "ok", service: "solvexa-api", version: "0.1.0" }));
+app.get("/health", (_req, res) => res.json({ status: "ok", service: "solvexa-api", version: "0.1.0", authProxy: Boolean(authBaseUrl) }));
 app.get("/api/stats", (_req, res) => res.json({
   catalogueEntries: catalogue.length,
   categories: new Set(catalogue.map((item) => item.category)).size,
