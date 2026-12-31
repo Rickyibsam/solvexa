@@ -297,7 +297,8 @@ router.put("/storage/upload", express.raw({type:"*/*",limit:"50mb"}), async (req
   const result=await pool!.query("INSERT INTO solvexa_storage_objects(workspace_id,uploaded_by,object_key,file_name,content_type,size_bytes) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,file_name,content_type,size_bytes,created_at",[req.workspace!.id,req.solvexaUser!.id,signed.key,name,type,body.length]);
   res.status(201).json(result.rows[0]);
 });
-\nrouter.get("/storage/status", (req: AuthedRequest,res) => res.json({enabled:storageReady(),bucket:process.env.NEON_STORAGE_BUCKET||"uploads",message:storageReady()?"Private object storage is ready.":"Add NEON_STORAGE_ACCESS_KEY_ID and NEON_STORAGE_SECRET_ACCESS_KEY to the server environment to enable app uploads."}));
+
+router.get("/storage/status", (req: AuthedRequest,res) => res.json({enabled:storageReady(),bucket:process.env.NEON_STORAGE_BUCKET||"uploads",message:storageReady()?"Private object storage is ready.":"Add NEON_STORAGE_ACCESS_KEY_ID and NEON_STORAGE_SECRET_ACCESS_KEY to the server environment to enable app uploads."}));
 router.get("/storage/objects", async (req: AuthedRequest,res) => {
   const result=await pool!.query("SELECT id,file_name,content_type,size_bytes,created_at FROM solvexa_storage_objects WHERE workspace_id=$1 ORDER BY created_at DESC LIMIT 100",[req.workspace!.id]);
   res.json({items:result.rows,enabled:storageReady()});
