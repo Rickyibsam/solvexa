@@ -118,7 +118,7 @@ Operational integration notes:
 - Neon Object Storage private bucket `uploads` exists. The app's SigV4 upload/download endpoints require `NEON_STORAGE_ACCESS_KEY_ID` and `NEON_STORAGE_SECRET_ACCESS_KEY` in Render before uploads can run.
 - Email alerts require `RESEND_API_KEY` and `ALERT_FROM_EMAIL`; HTTPS webhook alerts can be configured per workspace.
 - AI Research remains disabled until a free AI Gateway-compatible endpoint and key are configured.
-- The monitor scheduler endpoint and runner script are implemented. The recurring Render Cron service could not be provisioned through the connected deployment action, so scheduled execution is not yet active.
+- The monitor scheduler endpoint and free GitHub Actions schedule are implemented. To activate it, set a long random value as Render `CRON_SECRET` and the same value as GitHub Actions repository secret `SOLVEXA_CRON_SECRET`; the connected deployment action blocked creating a separate Render Cron service. The workflow runs every five minutes after this PR reaches the default branch.
 
 The additive schema is recorded in `neon/migrations/001_platform_core.sql` and has been applied to the existing production Neon branch. Render's `DATABASE_URL` uses a restricted `solvexa_app` read-write role scoped to the public schema.
 
