@@ -38,7 +38,7 @@ function makeSource(c){const screens=JSON.stringify(c.screens.length?c.screens:[
 " const [active,setActive]=useState(SCREENS[0]);",
 " return <SafeAreaView style={styles.safe}><StatusBar barStyle='dark-content'/>",
 " <View style={styles.header}><Text style={styles.eyebrow}>SOLVEXA MOBILE STARTER</Text><Text style={styles.title}>{APP_NAME}</Text><Text style={styles.muted}>{WELCOME}</Text></View>",
-" <ScrollView contentContainerStyle={styles.content}><View style={styles.hero}><Text style={styles.heroTitle}>{active}</Text><Text style={styles.heroText}>"+c.description.replace(/['\\]/g,'')+"</Text></View>",
+" <ScrollView contentContainerStyle={styles.content}><View style={styles.hero}><Text style={styles.heroTitle}>{active}</Text><Text style={styles.heroText}>{DESCRIPTION}</Text></View>",
 " <View style={styles.card}><Text style={styles.cardTitle}>Welcome</Text><Text style={styles.muted}>Your "+c.template+" app workspace is ready to customize.</Text></View>",
 " <View style={styles.card}><Text style={styles.cardTitle}>Getting started</Text><Text style={styles.muted}>Connect your API, configure authentication and replace this sample content with real data.</Text></View>",
 " <Pressable style={styles.button} onPress={()=>setActive(SCREENS[(SCREENS.indexOf(active)+1)%SCREENS.length])}><Text style={styles.buttonText}>Explore next screen</Text></Pressable></ScrollView>",
