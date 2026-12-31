@@ -145,10 +145,11 @@ router.post("/research", async (req: AuthedRequest, res) => {
   const endpoint = process.env.NEON_AI_GATEWAY_URL;
   const apiKey = process.env.NEON_AI_GATEWAY_API_KEY;
   const model = process.env.NEON_AI_GATEWAY_MODEL;
+  const gatewayUrl = endpoint ? endpoint.replace(/\\/+$/, "") + "/v1/chat/completions" : "";
   if (!endpoint || !apiKey || !model) return res.status(503).json({ error: "AI Research needs an owner-configured API key and an explicitly selected free model. No paid model is selected automatically." });
   const job = await pool!.query("INSERT INTO solvexa_research_jobs(workspace_id,created_by,query,status) VALUES($1,$2,$3,'running') RETURNING id",[req.workspace!.id,req.solvexaUser!.id,query]);
   try {
-    const response = await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+apiKey,"content-type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:"Research carefully. Separate verified facts from uncertainty. Prefer official documentation and include source URLs when known."},{role:"user",content:query}]}),signal:AbortSignal.timeout(45000),redirect:"error"});
+    const response = await fetch(gatewayUrl,{method:"POST",headers:{authorization:"Bearer "+apiKey,"content-type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:"Research carefully. Separate verified facts from uncertainty. Prefer official documentation and include source URLs when known."},{role:"user",content:query}]}),signal:AbortSignal.timeout(45000),redirect:"error"});
     if (!response.ok) throw new Error("AI gateway returned HTTP "+response.status);
     const data = await response.json();
     const result = { answer: (data as any)?.choices?.[0]?.message?.content || "", model: (data as any)?.model || null };
