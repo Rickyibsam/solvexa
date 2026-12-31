@@ -1,4 +1,4 @@
-import { Router, type Request, type Response, type NextFunction } from "express";
+import express, { Router, type Request, type Response, type NextFunction } from "express";
 import { dbConfigured, pool, ensureWorkspace } from "./db.js";
 import { createRealtime, rawSql } from "@neon/realtime/server";
 import { createStorageUrl, storageReady } from "./storage.js";
@@ -283,7 +283,21 @@ router.post("/internal/monitor/run", async (req,res) => {
 });
 
 
-router.get("/storage/status", (req: AuthedRequest,res) => res.json({enabled:storageReady(),bucket:process.env.NEON_STORAGE_BUCKET||"uploads",message:storageReady()?"Private object storage is ready.":"Add NEON_STORAGE_ACCESS_KEY_ID and NEON_STORAGE_SECRET_ACCESS_KEY to the server environment to enable app uploads."}));
+
+router.put("/storage/upload", express.raw({type:"*/*",limit:"50mb"}), async (req: AuthedRequest,res) => {
+  if(!storageReady()) return res.status(503).json({error:"Object Storage access keys are not configured on the server."});
+  const name=decodeURIComponent(String(req.headers["x-file-name"]||"")).trim().slice(0,120);
+  const type=String(req.headers["content-type"]||"application/octet-stream").slice(0,120);
+  const body=Buffer.isBuffer(req.body)?req.body:Buffer.alloc(0);
+  if(!name||body.length<1||body.length>52428800) return res.status(400).json({error:"Choose a file up to 50 MB."});
+  if(!/^(image\/(png|jpeg|webp|gif)|application\/(pdf|json|zip)|text\/(plain|csv)|video\/(mp4|webm)|audio\/(mpeg|wav))$/.test(type)) return res.status(400).json({error:"This file type is not supported."});
+  const signed=createStorageUrl(req.workspace!.id,name,"PUT",type);
+  const upstream=await fetch(signed.url,{method:"PUT",headers:signed.headers,body,signal:AbortSignal.timeout(60000),redirect:"error"});
+  if(!upstream.ok) return res.status(502).json({error:"Object Storage rejected the upload: HTTP "+upstream.status});
+  const result=await pool!.query("INSERT INTO solvexa_storage_objects(workspace_id,uploaded_by,object_key,file_name,content_type,size_bytes) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,file_name,content_type,size_bytes,created_at",[req.workspace!.id,req.solvexaUser!.id,signed.key,name,type,body.length]);
+  res.status(201).json(result.rows[0]);
+});
+\nrouter.get("/storage/status", (req: AuthedRequest,res) => res.json({enabled:storageReady(),bucket:process.env.NEON_STORAGE_BUCKET||"uploads",message:storageReady()?"Private object storage is ready.":"Add NEON_STORAGE_ACCESS_KEY_ID and NEON_STORAGE_SECRET_ACCESS_KEY to the server environment to enable app uploads."}));
 router.get("/storage/objects", async (req: AuthedRequest,res) => {
   const result=await pool!.query("SELECT id,file_name,content_type,size_bytes,created_at FROM solvexa_storage_objects WHERE workspace_id=$1 ORDER BY created_at DESC LIMIT 100",[req.workspace!.id]);
   res.json({items:result.rows,enabled:storageReady()});
