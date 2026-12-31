@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "node scripts/check-html.mjs && tsc -p tsconfig.json && esbuild src/client/auth.ts --bundle --platform=browser --format=iife --outfile=public/auth.bundle.js && esbuild src/client/realtime.ts --bundle --platform=browser --format=iife --outfile=public/realtime.bundle.js && esbuild src/client/realtime.ts --bundle --platform=browser --format=iife --outfile=public/realtime.bundle.js",
+    "build": "node scripts/check-html.mjs && tsc -p tsconfig.json && esbuild src/client/auth.ts --bundle --platform=browser --format=iife --outfile=public/auth.bundle.js && esbuild src/client/realtime.ts --bundle --platform=browser --format=iife --outfile=public/realtime.bundle.js",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
