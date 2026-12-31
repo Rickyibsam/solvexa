@@ -21,63 +21,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Generate Expo starter project
         env:
           APP_NAME: ${{ inputs.app_name }}
           WELCOME_MESSAGE: ${{ inputs.welcome_message }}
         run: |
           mkdir -p mobile-build
-          cat > mobile-build/package.json <<'EOF'
-          {
-            "name": "solvexa-mobile-build",
-            "version": "1.0.0",
-            "private": true,
-            "main": "node_modules/expo/AppEntry.js",
-            "scripts": { "start": "expo start", "android": "expo run:android" },
-            "dependencies": {
-              "expo": "~54.0.0",
-              "react": "19.1.0",
-              "react-native": "0.81.5"
-            }
-          }
-          EOF
-          APP_SLUG=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]//g' | cut -c1-24)
-          cat > mobile-build/app.json <<EOF
-          {
-            "expo": {
-              "name": "$APP_NAME",
-              "slug": "${APP_SLUG:-solvexa-mobile}",
-              "version": "1.0.0",
-              "android": { "package": "com.solvexa.${APP_SLUG:-mobile}" }
-            }
-          }
-          EOF
-          cat > mobile-build/App.js <<'EOF'
-          import React from 'react';
-          import { SafeAreaView, View, Text, StyleSheet, StatusBar } from 'react-native';
-          export default function App() {
-            return <SafeAreaView style={styles.safe}>
-              <StatusBar barStyle="dark-content" />
-              <View style={styles.card}>
-                <Text style={styles.brand}>SOLVEXA MOBILE</Text>
-                <Text style={styles.title}>{process.env.EXPO_PUBLIC_APP_NAME || 'Solvexa Mobile App'}</Text>
-                <Text style={styles.body}>{process.env.EXPO_PUBLIC_WELCOME || 'Build something useful.'}</Text>
-              </View>
-            </SafeAreaView>;
-          }
-          const styles = StyleSheet.create({
-            safe:{flex:1,backgroundColor:'#eef3f9',justifyContent:'center',padding:24},
-            card:{backgroundColor:'#fff',borderRadius:20,padding:24,elevation:3},
-            brand:{color:'#2563eb',fontSize:11,fontWeight:'800',letterSpacing:2},
-            title:{fontSize:28,fontWeight:'800',color:'#142238',marginTop:12},
-            body:{fontSize:16,color:'#52647b',marginTop:12}
-          });
-          EOF
+          node <<'NODE'
+          const fs = require('node:fs');
+          const name = process.env.APP_NAME || 'Solvexa Mobile App';
+          const welcome = process.env.WELCOME_MESSAGE || 'Build something useful.';
+          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'solvexa-mobile';
+          const pkg = {name:slug,version:'1.0.0',private:true,main:'node_modules/expo/AppEntry.js',scripts:{start:'expo start',android:'expo run:android'},dependencies:{expo:'~54.0.0',react:'19.1.0','react-native':'0.81.5'}};
+          const app = {expo:{name,slug,version:'1.0.0',orientation:'portrait',android:{package:'com.solvexa.'+slug.replace(/-/g,'')}}};
+          const source = [
+            "import React from 'react';",
+            "import { SafeAreaView, View, Text, StyleSheet, StatusBar } from 'react-native';",
+            "const APP_NAME = "+JSON.stringify(name)+";",
+            "const WELCOME = "+JSON.stringify(welcome)+";",
+            "export default function App(){return <SafeAreaView style={styles.safe}><StatusBar barStyle='dark-content'/><View style={styles.card}><Text style={styles.brand}>SOLVEXA MOBILE</Text><Text style={styles.title}>{APP_NAME}</Text><Text style={styles.body}>{WELCOME}</Text></View></SafeAreaView>}",
+            "const styles=StyleSheet.create({safe:{flex:1,backgroundColor:'#eef3f9',justifyContent:'center',padding:24},card:{backgroundColor:'#fff',borderRadius:20,padding:24,elevation:3},brand:{color:'#2563eb',fontSize:11,fontWeight:'800',letterSpacing:2},title:{fontSize:28,fontWeight:'800',color:'#142238',marginTop:12},body:{fontSize:16,color:'#52647b',marginTop:12}});"
+          ].join('\\n');
+          fs.writeFileSync('mobile-build/package.json', JSON.stringify(pkg,null,2));
+          fs.writeFileSync('mobile-build/app.json', JSON.stringify(app,null,2));
+          fs.writeFileSync('mobile-build/App.js', source);
+          NODE
           cd mobile-build
           npm install --no-audit --no-fund
-          EXPO_PUBLIC_APP_NAME="$APP_NAME" EXPO_PUBLIC_WELCOME="$WELCOME_MESSAGE" npx expo prebuild --platform android --non-interactive
+          npx expo prebuild --platform android --non-interactive
       - name: Build debug APK
+        env:
+          EXPO_PUBLIC_APP_NAME: ${{ inputs.app_name }}
+          EXPO_PUBLIC_WELCOME: ${{ inputs.welcome_message }}
         run: cd mobile-build/android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
