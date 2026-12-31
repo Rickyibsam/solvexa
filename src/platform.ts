@@ -276,4 +276,35 @@ router.post("/internal/monitor/run", async (req,res) => {
   res.json({ok:true,checked,down,alerts});
 });
 
-export default router;
+
+router.get("/storage/status", (req: AuthedRequest,res) => res.json({enabled:storageReady(),bucket:process.env.NEON_STORAGE_BUCKET||"uploads",message:storageReady()?"Private object storage is ready.":"Add NEON_STORAGE_ACCESS_KEY_ID and NEON_STORAGE_SECRET_ACCESS_KEY to the server environment to enable app uploads."}));
+router.get("/storage/objects", async (req: AuthedRequest,res) => {
+  const result=await pool!.query("SELECT id,file_name,content_type,size_bytes,created_at FROM solvexa_storage_objects WHERE workspace_id=$1 ORDER BY created_at DESC LIMIT 100",[req.workspace!.id]);
+  res.json({items:result.rows,enabled:storageReady()});
+});
+router.post("/storage/upload-url", async (req: AuthedRequest,res) => {
+  if(!storageReady()) return res.status(503).json({error:"Object Storage is provisioned, but S3 access keys are not configured on the server."});
+  const name=String(req.body?.fileName||"").trim().slice(0,120);
+  const type=String(req.body?.contentType||"application/octet-stream").slice(0,120);
+  const size=Number(req.body?.sizeBytes||0);
+  if(!name||!Number.isFinite(size)||size<1||size>52428800) return res.status(400).json({error:"Choose a file up to 50 MB."});
+  if(!/^(image\/(png|jpeg|webp|gif)|application\/(pdf|json|zip)|text\/(plain|csv)|video\/(mp4|webm)|audio\/(mpeg|wav))$/.test(type)) return res.status(400).json({error:"This file type is not supported."});
+  const signed=createStorageUrl(req.workspace!.id,name,"PUT",type);
+  res.json({...signed,fileName:name,contentType:type,sizeBytes:size});
+});
+router.post("/storage/complete", async (req: AuthedRequest,res) => {
+  const key=String(req.body?.objectKey||"");
+  const name=String(req.body?.fileName||"").slice(0,120);
+  const type=String(req.body?.contentType||"application/octet-stream").slice(0,120);
+  const size=Number(req.body?.sizeBytes||0);
+  if(!key.startsWith(req.workspace!.id+"/")||!name||!Number.isFinite(size)||size<1||size>52428800) return res.status(400).json({error:"Invalid upload metadata."});
+  const result=await pool!.query("INSERT INTO solvexa_storage_objects(workspace_id,uploaded_by,object_key,file_name,content_type,size_bytes) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,file_name,content_type,size_bytes,created_at",[req.workspace!.id,req.solvexaUser!.id,key,name,type,size]);
+  res.status(201).json(result.rows[0]);
+});
+router.post("/storage/:id/download-url", async (req: AuthedRequest,res) => {
+  if(!storageReady()) return res.status(503).json({error:"Object Storage credentials are not configured."});
+  const result=await pool!.query("SELECT object_key,file_name FROM solvexa_storage_objects WHERE id=$1 AND workspace_id=$2",[req.params.id,req.workspace!.id]);
+  if(!result.rows[0]) return res.status(404).json({error:"File not found."});
+  res.json(createStorageUrl(req.workspace!.id,result.rows[0].object_key,"GET"));
+});
+\nexport default router;
