@@ -1,6 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { dbConfigured, pool, ensureWorkspace } from "./db.js";
-import { createRealtime, rawSql } from "@neon/realtime/server";\nimport { createStorageUrl, storageReady } from "./storage.js";
+import { createRealtime, rawSql } from "@neon/realtime/server";
+import { createStorageUrl, storageReady } from "./storage.js";
 
 type User = { id: string; name?: string; email?: string };
 type AuthedRequest = Request & { solvexaUser?: User; workspace?: { id: string; name: string; role: string } };
@@ -307,4 +308,5 @@ router.post("/storage/:id/download-url", async (req: AuthedRequest,res) => {
   if(!result.rows[0]) return res.status(404).json({error:"File not found."});
   res.json(createStorageUrl(req.workspace!.id,result.rows[0].object_key,"GET"));
 });
-\nexport default router;
+
+export default router;
