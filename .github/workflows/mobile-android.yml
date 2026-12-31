@@ -87,7 +87,9 @@ jobs:
           ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: solvexa-android-debug-apk
-          path: |\n            mobile-build/android/app/build/outputs/apk/debug/app-debug.apk\n            mobile-build/android/app/build/outputs/bundle/release/app-release.aab
+          name: solvexa-android-builds
+          path: |
+            mobile-build/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile-build/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
