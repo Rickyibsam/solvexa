@@ -1,0 +1,23 @@
+name: Solvexa Monitor Scheduler
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run due workspace monitors
+        env:
+          API_URL: https://solvexa-74bx.onrender.com
+          CRON_SECRET: ${{ secrets.SOLVEXA_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Add SOLVEXA_CRON_SECRET in repository Actions secrets and set the same value as Render CRON_SECRET."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 150 \
+            -X POST "$API_URL/api/platform/internal/monitor/run" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json"
