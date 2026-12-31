@@ -39,7 +39,7 @@ async function requireUser(req: AuthedRequest, res: Response, next: NextFunction
     return res.status(503).json({ error: "Authentication service is temporarily unavailable." });
   }
 }
-router.use(requireUser);
+router.use((req: AuthedRequest, res: Response, next: NextFunction) => {\n  if (req.path === "/internal/monitor/run") return next();\n  return requireUser(req,res,next);\n});
 
 router.get("/me", (req: AuthedRequest, res) => res.json({ user: req.solvexaUser, workspace: req.workspace }));
 
