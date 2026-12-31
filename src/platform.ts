@@ -176,8 +176,8 @@ async function requireManager(req: AuthedRequest, res: Response) {
 }
 router.get("/members", async (req: AuthedRequest, res) => {
   const result = await pool!.query(
-    'SELECT m.user_id,u.email,u.name,m.role,m.created_at FROM solvexa_workspace_members m LEFT JOIN neon_auth."user" u ON u.id=m.user_id WHERE m.workspace_id=$1 ORDER BY CASE m.role WHEN \'owner\' THEN 0 WHEN \'admin\' THEN 1 ELSE 2 END,m.created_at',
-    [req.workspace!.id],
+    "SELECT * FROM solvexa_get_workspace_members($1,$2)",
+    [req.workspace!.id,req.solvexaUser!.id],
   );
   res.json({ items: result.rows, currentRole: req.workspace!.role });
 });
@@ -187,7 +187,7 @@ router.post("/members", async (req: AuthedRequest, res) => {
   const role=String(req.body?.role||"member");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["admin","member","viewer"].includes(role)) return res.status(400).json({error:"Provide a registered user's email and a valid role."});
   if (req.workspace!.role!=="owner" && role==="admin") return res.status(403).json({error:"Only the workspace owner can grant admin role."});
-  const user=await pool!.query('SELECT id,email,name FROM neon_auth."user" WHERE lower(email)=lower($1) LIMIT 1',[email]);
+  const user=await pool!.query("SELECT * FROM solvexa_find_workspace_user($1,$2,$3)",[req.workspace!.id,req.solvexaUser!.id,email]);
   if (!user.rows[0]) return res.status(404).json({error:"This email has no Solvexa account yet. Ask the person to register first."});
   await pool!.query("INSERT INTO solvexa_workspace_members(workspace_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(workspace_id,user_id) DO UPDATE SET role=EXCLUDED.role",[req.workspace!.id,user.rows[0].id,role]);
   res.status(201).json({member:{user_id:user.rows[0].id,email:user.rows[0].email,name:user.rows[0].name,role}});
