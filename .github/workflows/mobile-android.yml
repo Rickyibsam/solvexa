@@ -41,7 +41,7 @@ jobs:
             "const WELCOME = "+JSON.stringify(welcome)+";",
             "export default function App(){return <SafeAreaView style={styles.safe}><StatusBar barStyle='dark-content'/><View style={styles.card}><Text style={styles.brand}>SOLVEXA MOBILE</Text><Text style={styles.title}>{APP_NAME}</Text><Text style={styles.body}>{WELCOME}</Text></View></SafeAreaView>}",
             "const styles=StyleSheet.create({safe:{flex:1,backgroundColor:'#eef3f9',justifyContent:'center',padding:24},card:{backgroundColor:'#fff',borderRadius:20,padding:24,elevation:3},brand:{color:'#2563eb',fontSize:11,fontWeight:'800',letterSpacing:2},title:{fontSize:28,fontWeight:'800',color:'#142238',marginTop:12},body:{fontSize:16,color:'#52647b',marginTop:12}});"
-          ].join('\\n');
+          ].join('\n');
           fs.writeFileSync('mobile-build/package.json', JSON.stringify(pkg,null,2));
           fs.writeFileSync('mobile-build/app.json', JSON.stringify(app,null,2));
           fs.writeFileSync('mobile-build/App.js', source);
