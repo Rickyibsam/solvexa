@@ -1,11 +1,9 @@
 {
   "name": "solvexa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "node scripts/check-html.mjs && tsc -p tsconfig.json && esbuild src/client/auth.ts --bundle --platform=browser --format=iife --outfile=public/auth.bundle.js",
@@ -17,11 +15,13 @@
     "@neon/config": "^1.13.0",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
-    "http-proxy-middleware": "^3.0.5"
+    "http-proxy-middleware": "^3.0.5",
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^22.15.30",
+    "@types/pg": "^8.15.5",
     "esbuild": "^0.25.5",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
