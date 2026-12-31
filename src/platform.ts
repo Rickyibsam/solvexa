@@ -292,7 +292,8 @@ router.put("/storage/upload", express.raw({type:"*/*",limit:"50mb"}), async (req
   if(!name||body.length<1||body.length>52428800) return res.status(400).json({error:"Choose a file up to 50 MB."});
   if(!/^(image\/(png|jpeg|webp|gif)|application\/(pdf|json|zip)|text\/(plain|csv)|video\/(mp4|webm)|audio\/(mpeg|wav))$/.test(type)) return res.status(400).json({error:"This file type is not supported."});
   const signed=createStorageUrl(req.workspace!.id,name,"PUT",type);
-  const upstream=await fetch(signed.url,{method:"PUT",headers:signed.headers,body,signal:AbortSignal.timeout(60000),redirect:"error"});
+  const uploadBody=new Uint8Array(body.length); uploadBody.set(body);
+  const upstream=await fetch(signed.url,{method:"PUT",headers:{"content-type":type},body:uploadBody,signal:AbortSignal.timeout(60000),redirect:"error"});
   if(!upstream.ok) return res.status(502).json({error:"Object Storage rejected the upload: HTTP "+upstream.status});
   const result=await pool!.query("INSERT INTO solvexa_storage_objects(workspace_id,uploaded_by,object_key,file_name,content_type,size_bytes) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,file_name,content_type,size_bytes,created_at",[req.workspace!.id,req.solvexaUser!.id,signed.key,name,type,body.length]);
   res.status(201).json(result.rows[0]);
