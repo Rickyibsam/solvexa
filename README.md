@@ -103,6 +103,23 @@ Authenticated routes require a Neon Auth session and a configured `DATABASE_URL`
 - `POST /api/platform/monitor-targets/:id/check` — run a manual check.
 - `GET|POST /api/platform/research` — list/run AI research when the AI Gateway endpoint and key are configured.
 
+
+- `GET /api/platform/members`, `POST /api/platform/members`, `PATCH|DELETE /api/platform/members/:userId` — workspace member access (owner/admin guarded; invited users must already have accounts).
+- `GET|PUT /api/platform/notifications`, `GET /api/platform/alerts` — alert preferences and delivery history.
+- `GET /api/platform/live/monitor-checks` — sealed workspace-scoped Neon Realtime query.
+- `GET /api/platform/storage/status`, `GET /api/platform/storage/objects`, `POST /api/platform/storage/upload-url`, `POST /api/platform/storage/complete`, `POST /api/platform/storage/:id/download-url` — private workspace object storage.
+- `GET|POST /api/platform/mobile-projects` — persist mobile app builder projects.
+- `POST /api/platform/internal/monitor/run` — scheduler endpoint protected by `CRON_SECRET`.
+
+Mobile App Builder: `/mobile-builder.html`. Generates Expo/React Native starter source, app configuration and a local Android build guide. The manual GitHub Actions workflow `.github/workflows/mobile-android.yml` builds a debug APK artifact. A signed Play Store AAB still needs a protected Android signing keystore.
+
+Operational integration notes:
+- Neon Realtime is enabled on the production branch, allowed origin is set to the Render site, and the Realtime URL/signing secret are stored in Render environment variables.
+- Neon Object Storage private bucket `uploads` exists. The app's SigV4 upload/download endpoints require `NEON_STORAGE_ACCESS_KEY_ID` and `NEON_STORAGE_SECRET_ACCESS_KEY` in Render before uploads can run.
+- Email alerts require `RESEND_API_KEY` and `ALERT_FROM_EMAIL`; HTTPS webhook alerts can be configured per workspace.
+- AI Research remains disabled until a free AI Gateway-compatible endpoint and key are configured.
+- The monitor scheduler endpoint and runner script are implemented. The recurring Render Cron service could not be provisioned through the connected deployment action, so scheduled execution is not yet active.
+
 The additive schema is recorded in `neon/migrations/001_platform_core.sql` and has been applied to the existing production Neon branch. Render's `DATABASE_URL` uses a restricted `solvexa_app` read-write role scoped to the public schema.
 
 ## Security principles
