@@ -145,7 +145,7 @@ router.post("/research", async (req: AuthedRequest, res) => {
   const endpoint = process.env.NEON_AI_GATEWAY_URL;
   const apiKey = process.env.NEON_AI_GATEWAY_API_KEY;
   const model = process.env.NEON_AI_GATEWAY_MODEL;
-  const gatewayUrl = endpoint ? endpoint.replace(/\\/+$/, "") + "/v1/chat/completions" : "";
+  const gatewayUrl = endpoint ? endpoint.replace(/\/+$/, "") + "/v1/chat/completions" : "";
   if (!endpoint || !apiKey || !model) return res.status(503).json({ error: "AI Research needs an owner-configured API key and an explicitly selected free model. No paid model is selected automatically." });
   const job = await pool!.query("INSERT INTO solvexa_research_jobs(workspace_id,created_by,query,status) VALUES($1,$2,$3,'running') RETURNING id",[req.workspace!.id,req.solvexaUser!.id,query]);
   try {
